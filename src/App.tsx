@@ -222,7 +222,11 @@ export default function App() {
 
   // Merge cloud items with starter catalog + live local download boosts
   const catalog = useMemo<CatalogItem[]>(() => {
-    const base = cloudItems.length > 0 ? cloudItems : STARTER_CATALOG;
+    const cloudSlugs = new Set(cloudItems.map((item) => item.slug));
+    const base =
+      cloudItems.length > 0
+        ? [...cloudItems, ...STARTER_CATALOG.filter((item) => !cloudSlugs.has(item.slug))]
+        : STARTER_CATALOG;
     return base.map((item) => {
       const boost = localBoosts[item.id] || 0;
       const localStars = userRatings[item.id] || 0;
