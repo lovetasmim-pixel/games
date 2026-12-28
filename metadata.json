@@ -1,0 +1,6 @@
+{
+  "name": "PlayVault",
+  "description": "গেইম ও ডিজিটাল ফাইল আপলোড, স্মার্ট অ্যালগরিদম সার্চ, অটোমেটিক ডাউনলোড এবং অ্যাডমিন ড্যাশবোর্ড প্ল্যাটফর্ম।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

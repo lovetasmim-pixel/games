@@ -1,0 +1,252 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Noto Sans Bengali", "Plus Jakarta Sans", "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Orbitron", "Noto Sans Bengali", "Rajdhani", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hud: "Noto Sans Bengali", "Rajdhani", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --color-sl-bg: #080927;
+  --color-sl-navy: #101044;
+  --color-sl-purple: #8000ff;
+  --color-sl-neon: #c000ff;
+  --color-sl-blue: #007bff;
+  --color-sl-cyan: #00dfff;
+  --color-sl-pink: #ff36e8;
+  --color-sl-gold: #ffcc45;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chamfered & Slanted Holographic Polygons */
+.sl-chamfer-lg {
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+
+.sl-chamfer-md {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+.sl-chamfer-sm {
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+
+.sl-profile-clip {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.sl-slant-mode {
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+@media (min-width: 1024px) {
+  .sl-slant-mode {
+    clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  }
+}
+
+.sl-start-btn {
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 14px) 100%, 0 100%, 0 18px);
+}
+
+/* Crisp Neon & Elevation Drop Shadows on White Canvas */
+.sl-glow-cyan {
+  filter: drop-shadow(0 0 8px rgba(0, 175, 255, 0.28)) drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+.sl-glow-purple {
+  filter: drop-shadow(0 0 8px rgba(168, 0, 255, 0.28)) drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+.sl-glow-gold {
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.28)) drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+.sl-glow-orange {
+  filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.3)) drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+.sl-glow-pink {
+  filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.3)) drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+.sl-start-glow {
+  filter:
+    drop-shadow(0 0 10px rgba(236, 72, 153, 0.45))
+    drop-shadow(0 10px 22px rgba(128, 0, 255, 0.28));
+}
+
+.sl-pill-gloss {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 0 rgba(16, 16, 68, 0.28),
+    0 2px 8px rgba(15, 23, 42, 0.16);
+}
+
+.sl-panel-glass {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  backdrop-filter: blur(14px);
+}
+
+.gv-surface {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+}
+
+.gv-chamfer {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+.gv-pill-gloss {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 0 rgba(16, 16, 68, 0.28),
+    0 2px 8px rgba(15, 23, 42, 0.16);
+}
+
+.gv-neon-frame-violet {
+  filter: drop-shadow(0 0 6px rgba(168, 0, 255, 0.26)) drop-shadow(0 8px 16px rgba(15, 23, 42, 0.15));
+}
+
+.gv-neon-frame-cyan {
+  filter: drop-shadow(0 0 6px rgba(0, 180, 255, 0.28)) drop-shadow(0 8px 16px rgba(15, 23, 42, 0.15));
+}
+
+.gv-neon-frame-amber {
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.3)) drop-shadow(0 8px 16px rgba(15, 23, 42, 0.15));
+}
+
+.gv-neon-frame-magenta {
+  filter: drop-shadow(0 0 6px rgba(236, 72, 153, 0.28)) drop-shadow(0 8px 16px rgba(15, 23, 42, 0.15));
+}
+
+/* Subtle pulsing & rotating sci-fi animations */
+@keyframes sl-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sl-pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(255, 54, 232, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 54, 232, 0.95), 0 0 36px rgba(192, 0, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+}
+
+@keyframes sl-float-dot {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-18px);
+    opacity: 0.85;
+  }
+}
+
+.sl-orbit-ring {
+  animation: sl-spin-slow 24s linear infinite;
+}
+
+.sl-orbit-ring-reverse {
+  animation: sl-spin-slow 18s linear infinite reverse;
+}
+
+.sl-pulse-btn {
+  animation: sl-pulse-glow 2.4s ease-in-out infinite;
+}
+
+.sl-particle {
+  animation: sl-float-dot 5s ease-in-out infinite;
+}
+
+@keyframes gv-sheen-sweep {
+  0% {
+    transform: translateX(-125%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(225%) skewX(-22deg);
+  }
+}
+
+@keyframes gv-spotlight-fade {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.gv-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.gv-card-sheen::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    rgba(0, 223, 255, 0.16),
+    transparent
+  );
+  transform: translateX(-130%) skewX(-22deg);
+  z-index: 15;
+}
+
+.group:hover .gv-card-sheen::after {
+  animation: gv-sheen-sweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gv-spotlight-enter {
+  animation: gv-spotlight-fade 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom sleek light scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #8000ff, #007bff);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

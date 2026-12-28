@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "A downloadable game or digital file managed by the admin and discoverable by visitors.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display title of the game or file."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe identifier slug."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["game", "file"],
+          "description": "Whether this item is a game or general digital file."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Primary category label."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Detailed summary of the game or file."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Release version string."
+        },
+        "fileSize": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Human-readable file size."
+        },
+        "fileFormat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "File format extension such as ZIP, EXE, APK, PDF."
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(https?://|/api/|/src/assets/).+$",
+          "description": "Validated cover image URL."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^(https?://|/api/).+$",
+          "description": "Validated direct or cloud download URL."
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Supported platforms or operating systems."
+        },
+        "developer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Creator, studio, or publisher name."
+        },
+        "checksum": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional SHA-256 verification checksum."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 search and recommendation tags."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the item is promoted as featured."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication visibility status."
+        },
+        "downloads": {
+          "type": "integer",
+          "description": "Total download count."
+        },
+        "ratingSum": {
+          "type": "integer",
+          "description": "Aggregate star rating sum."
+        },
+        "ratingCount": {
+          "type": "integer",
+          "description": "Total number of user ratings."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "type",
+        "category",
+        "description",
+        "version",
+        "fileSize",
+        "fileFormat",
+        "coverImageUrl",
+        "downloadUrl",
+        "platform",
+        "developer",
+        "tags",
+        "featured",
+        "status",
+        "downloads",
+        "ratingSum",
+        "ratingCount",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin UID marker document managed out-of-band.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Admin role indicator."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin privilege was granted."
+        }
+      },
+      "required": ["role", "addedAt"]
+    },
+    "ItemRating": {
+      "title": "ItemRating",
+      "description": "Individual verified user rating for a catalog item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the rating author."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Rating value between 1 and 5."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the rating."
+        }
+      },
+      "required": ["userId", "stars", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/items/{itemId}": {
+      "schema": { "$ref": "CatalogItem" },
+      "description": "Games and digital files catalog."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Server-managed admin access registry."
+    },
+    "/items/{itemId}/ratings/{userId}": {
+      "schema": { "$ref": "ItemRating" },
+      "description": "Per-user 1-5 star ratings scoped under each item."
+    }
+  }
+}

@@ -1,0 +1,176 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny everything not explicitly allowed below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'lovetasmim@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAssetUrl(url) {
+      return url is string
+        && url.size() >= 1
+        && url.size() <= 500
+        && url.matches('^(https?://|/api/|/src/assets/).+$');
+    }
+
+    function isValidDownloadUrl(url) {
+      return url is string
+        && url.size() >= 1
+        && url.size() <= 1000
+        && url.matches('^(https?://|/api/).+$');
+    }
+
+    function isValidTags(tags) {
+      return tags is list
+        && tags.size() <= 8
+        && (tags.size() == 0 || (tags[0] is string && tags[0].size() >= 1 && tags[0].size() <= 30));
+    }
+
+    function isValidCatalogItem(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'type', 'category', 'description',
+          'version', 'fileSize', 'fileFormat', 'coverImageUrl',
+          'downloadUrl', 'platform', 'developer', 'tags',
+          'featured', 'status', 'downloads', 'ratingSum',
+          'ratingCount', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'type', 'category', 'description',
+          'version', 'fileSize', 'fileFormat', 'coverImageUrl',
+          'downloadUrl', 'platform', 'developer', 'checksum',
+          'tags', 'featured', 'status', 'downloads', 'ratingSum',
+          'ratingCount', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9-]+$')
+        && (data.type == 'game' || data.type == 'file')
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 40
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 30
+        && data.fileSize is string && data.fileSize.size() >= 1 && data.fileSize.size() <= 30
+        && data.fileFormat is string && data.fileFormat.size() >= 1 && data.fileFormat.size() <= 20
+        && isValidAssetUrl(data.coverImageUrl)
+        && isValidDownloadUrl(data.downloadUrl)
+        && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60
+        && data.developer is string && data.developer.size() >= 1 && data.developer.size() <= 80
+        && (!('checksum' in data) || (data.checksum is string && data.checksum.size() <= 128))
+        && isValidTags(data.tags)
+        && data.featured is bool
+        && (data.status == 'published' || data.status == 'draft')
+        && data.downloads is int && data.downloads >= 0
+        && data.ratingSum is int && data.ratingSum >= 0
+        && data.ratingCount is int && data.ratingCount >= 0
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidItemRating(data, userId) {
+      return data.keys().hasAll(['userId', 'stars', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'stars', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.stars is int
+        && data.stars >= 1
+        && data.stars <= 5
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /items/{itemId} {
+      allow get: if isValidId(itemId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(itemId)
+        && isValidCatalogItem(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().downloads == 0
+        && incoming().ratingSum == 0
+        && incoming().ratingCount == 0;
+
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidCatalogItem(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'slug', 'type', 'category', 'description',
+              'version', 'fileSize', 'fileFormat', 'coverImageUrl',
+              'downloadUrl', 'platform', 'developer', 'checksum',
+              'tags', 'featured', 'status', 'updatedAt'
+            ])
+          )
+          || (
+            existing().status == 'published'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['downloads', 'updatedAt'])
+            && incoming().downloads == existing().downloads + 1
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(itemId);
+
+      match /ratings/{userId} {
+        allow get: if isValidId(itemId)
+          && isValidId(userId)
+          && isSignedIn()
+          && (request.auth.uid == userId || isAdmin())
+          && exists(/databases/$(database)/documents/items/$(itemId));
+        allow list: if false;
+
+        allow create, update: if isVerifiedUser()
+          && isValidId(itemId)
+          && isValidId(userId)
+          && isValidItemRating(incoming(), userId)
+          && exists(/databases/$(database)/documents/items/$(itemId))
+          && get(/databases/$(database)/documents/items/$(itemId)).data.status == 'published';
+
+        allow delete: if isVerifiedUser()
+          && isValidId(itemId)
+          && isValidId(userId)
+          && (request.auth.uid == userId || isAdmin());
+      }
+    }
+  }
+}
