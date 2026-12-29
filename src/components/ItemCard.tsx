@@ -269,7 +269,7 @@ export function ItemCard({
           </div>
 
           {/* Bottom-aligned italic sci-fi title, subtitle & glowing action button */}
-          <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 flex flex-col justify-end gap-2.5 pointer-events-none">
+          <div className="absolute inset-x-0 bottom-0 z-10 p-3.5 sm:p-5 flex flex-col justify-end gap-2 sm:gap-2.5 pointer-events-none">
             <div className="min-w-0">
               {matchReason && (
                 <p className="text-[11px] text-cyan-300 font-semibold mb-0.5 drop-shadow">
@@ -281,7 +281,7 @@ export function ItemCard({
                 onClick={() => onOpenDetail(item)}
                 className="pointer-events-auto text-left block max-w-full"
               >
-                <h3 className="pr-1.5 font-display italic text-xl font-extrabold tracking-tight text-white leading-tight line-clamp-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] group-hover:text-cyan-200 transition-colors">
+                <h3 className="pr-1.5 font-display italic text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight line-clamp-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] group-hover:text-cyan-200 transition-colors">
                   {item.title}
                 </h3>
               </button>
@@ -291,13 +291,13 @@ export function ItemCard({
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="text-[11px] font-mono text-white/80 tabular-nums whitespace-nowrap drop-shadow">
+              <div className="text-[10.5px] sm:text-[11px] font-mono text-white/80 tabular-nums whitespace-nowrap truncate drop-shadow">
                 v{item.version}
                 <span className="mx-1 text-white/40">·</span>
                 {formatCompactNumber(item.downloads)}
               </div>
 
-              <div className="flex items-center gap-2 pointer-events-auto">
+              <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
                 <button
                   type="button"
                   onClick={() => onOpenDetail(item)}
@@ -309,7 +309,7 @@ export function ItemCard({
                 <button
                   type="button"
                   onClick={() => onDownload(item)}
-                  className={`gv-pill-gloss inline-flex items-center gap-1 px-4 py-1.5 rounded-lg border text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap transition-transform hover:scale-105 active:scale-95 ${
+                  className={`gv-pill-gloss inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg border text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap transition-transform hover:scale-105 active:scale-95 ${
                     justDownloaded
                       ? 'bg-emerald-500 border-emerald-200 text-white'
                       : `bg-gradient-to-r ${theme.btnGradient} ${theme.btnBorder} ${theme.btnText}`

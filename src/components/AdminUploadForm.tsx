@@ -242,7 +242,7 @@ export function AdminUploadForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="gv-surface border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6"
+      className="gv-surface border border-slate-200 rounded-2xl p-4 sm:p-8 space-y-6"
       noValidate
     >
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">

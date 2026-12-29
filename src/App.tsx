@@ -105,8 +105,8 @@ const HERO_BACKDROP = '/src/assets/images/cyber_arena_bg_1798363837166.jpg';
 const CRATE_ART = '/src/assets/images/sl_reward_chest_1798363925228.jpg';
 const UPLOAD_ART = '/src/assets/images/sl_spin_crate_1798363925791.jpg';
 const CAT_ART = {
-  pc: '/src/assets/images/game_fantasy_kingdom_1798360479627.jpg',
-  android: '/src/assets/images/android_cyber_runner_1798361546895.jpg',
+  pc: '/src/assets/images/games/gta_v.jpg',
+  android: '/src/assets/images/games/pubg_mobile.jpg',
   software: '/src/assets/images/file_creative_suite_1798360478777.jpg',
   mods: '/src/assets/images/software_mod_pack_1798361540572.jpg',
 };
@@ -222,10 +222,24 @@ export default function App() {
 
   // Merge cloud items with starter catalog + live local download boosts
   const catalog = useMemo<CatalogItem[]>(() => {
+    const starterBySlug = new Map(STARTER_CATALOG.map((item) => [item.slug, item]));
     const cloudSlugs = new Set(cloudItems.map((item) => item.slug));
+    const upgradedCloud = cloudItems.map((item) => {
+      const starter = starterBySlug.get(item.slug);
+      if (
+        starter &&
+        starter.type === 'game' &&
+        starter.coverImageUrl.startsWith('/src/assets/images/games/') &&
+        item.coverImageUrl.startsWith('/src/assets/images/') &&
+        !item.coverImageUrl.startsWith('/src/assets/images/games/')
+      ) {
+        return { ...item, coverImageUrl: starter.coverImageUrl };
+      }
+      return item;
+    });
     const base =
-      cloudItems.length > 0
-        ? [...cloudItems, ...STARTER_CATALOG.filter((item) => !cloudSlugs.has(item.slug))]
+      upgradedCloud.length > 0
+        ? [...upgradedCloud, ...STARTER_CATALOG.filter((item) => !cloudSlugs.has(item.slug))]
         : STARTER_CATALOG;
     return base.map((item) => {
       const boost = localBoosts[item.id] || 0;
@@ -571,12 +585,12 @@ export default function App() {
 
       {/* ======================== TOP-SCREEN COCKPIT STAGE ======================== */}
       <div
-        className={`relative z-10 max-w-[1440px] mx-auto px-2.5 sm:px-4 lg:px-5 pt-2.5 pb-4 flex flex-col gap-2.5 ${
-          stageActive ? 'min-h-screen lg:h-screen lg:justify-between' : 'min-h-screen'
+        className={`relative z-10 max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-5 pt-2.5 sm:pt-3 pb-4 flex flex-col gap-3 lg:gap-4 ${
+          stageActive ? 'min-h-screen xl:min-h-[min(100vh,960px)]' : 'min-h-screen'
         }`}
       >
         {/* ======================== TOP HEADER ======================== */}
-        <header className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+        <header className="grid grid-cols-[minmax(0,1fr)_auto] lg:flex lg:items-center lg:justify-between gap-2.5 sm:gap-3">
           {/* Top-Left Brand Card */}
           <button
             type="button"
@@ -584,27 +598,27 @@ export default function App() {
               setSearchQuery('');
               handleNavigate('home');
             }}
-            className="sl-glow-cyan shrink-0 text-left hover:brightness-105 transition-all"
+            className="sl-glow-cyan justify-self-start min-w-0 max-w-full shrink-0 text-left hover:brightness-105 transition-all"
           >
             <div className="sl-profile-clip p-[2px] bg-gradient-to-r from-[#00DFFF] via-[#007BFF] to-[#C000FF]">
-              <div className="sl-profile-clip flex items-center gap-3 pr-5 pl-1.5 py-1.5 bg-white/95 backdrop-blur-md">
-                <div className="w-12 h-12 rounded-lg p-[2px] bg-gradient-to-br from-[#FF36E8] via-[#C000FF] to-[#00DFFF] shadow-[0_0_12px_rgba(192,0,255,0.4)] shrink-0">
+              <div className="sl-profile-clip flex items-center gap-2 sm:gap-3 pr-3.5 sm:pr-5 pl-1.5 py-1.5 bg-white/95 backdrop-blur-md">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg p-[2px] bg-gradient-to-br from-[#FF36E8] via-[#C000FF] to-[#00DFFF] shadow-[0_0_12px_rgba(192,0,255,0.4)] shrink-0">
                   <div className="w-full h-full rounded-[6px] bg-slate-900 flex items-center justify-center">
-                    <Gamepad2 className="w-6 h-6 text-[#00DFFF]" />
+                    <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#00DFFF]" />
                   </div>
                 </div>
-                <div className="min-w-[146px] sm:min-w-[172px]">
-                  <div className="flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-amber-500 fill-amber-400 shrink-0" />
-                    <span className="font-display italic text-sm sm:text-base font-extrabold text-slate-900 tracking-wide leading-none truncate">
+                <div className="min-w-0 sm:min-w-[152px]">
+                  <div className="flex items-center gap-1 sm:gap-1.5">
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 fill-amber-400 shrink-0" />
+                    <span className="font-display italic text-xs sm:text-base font-extrabold text-slate-900 tracking-wide leading-none truncate">
                       GameVault
                     </span>
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[11px] font-hud font-bold text-slate-600 leading-none tabular-nums">
-                    <span>গেমস ও ফাইলস</span>
-                    <span className="text-sky-700">লাইভ</span>
+                  <div className="mt-1 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-hud font-bold text-slate-600 leading-none tabular-nums">
+                    <span className="truncate">গেমস ও ফাইলস</span>
+                    <span className="text-sky-700 shrink-0">লাইভ</span>
                   </div>
-                  <div className="mt-1 h-2 rounded-full bg-slate-200 border border-slate-300 overflow-hidden">
+                  <div className="mt-1 h-1.5 sm:h-2 rounded-full bg-slate-200 border border-slate-300 overflow-hidden">
                     <div className="h-full w-full rounded-full bg-gradient-to-r from-[#007BFF] via-[#00DFFF] to-[#FF36E8]" />
                   </div>
                 </div>
@@ -612,79 +626,13 @@ export default function App() {
             </div>
           </button>
 
-          {/* Center 3 Real Platform Counters with + Upload/Browse Buttons */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {/* Total Games */}
-            <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#FFCC45] via-[#8000FF]/70 to-[#007BFF]/70 shadow-sm">
-              <div className="sl-chamfer-sm flex items-center gap-2 pl-2 pr-1.5 py-1 bg-white/95 backdrop-blur-md">
-                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#ffe27a] via-[#FFCC45] to-[#e68a00] flex items-center justify-center shadow-sm shrink-0">
-                  <Gamepad2 className="w-4 h-4 text-[#4a2600]" />
-                </span>
-                <span className="font-mono text-xs sm:text-sm font-bold text-slate-900 tabular-nums px-1 whitespace-nowrap">
-                  {totalGames} টি গেম
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('admin')}
-                  aria-label="অ্যাডমিন প্যানেলে নতুন গেম আপলোড করুন"
-                  className="w-6 h-6 rounded-md bg-slate-100 hover:bg-[#FFCC45] hover:text-[#1c0d00] border border-slate-300 flex items-center justify-center text-slate-700 transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Total Files */}
-            <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#00DFFF] via-[#007BFF]/80 to-[#8000FF]/70 shadow-sm">
-              <div className="sl-chamfer-sm flex items-center gap-2 pl-2 pr-1.5 py-1 bg-white/95 backdrop-blur-md">
-                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#9df2ff] via-[#00DFFF] to-[#007BFF] flex items-center justify-center shadow-sm shrink-0">
-                  <HardDrive className="w-4 h-4 text-[#042347]" />
-                </span>
-                <span className="font-mono text-xs sm:text-sm font-bold text-slate-900 tabular-nums px-1 whitespace-nowrap">
-                  {totalFiles} টি ফাইল
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('admin')}
-                  aria-label="অ্যাডমিন প্যানেলে নতুন ফাইল আপলোড করুন"
-                  className="w-6 h-6 rounded-md bg-slate-100 hover:bg-[#00DFFF] hover:text-[#041d38] border border-slate-300 flex items-center justify-center text-slate-700 transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Total Downloads */}
-            <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#FF36E8] via-[#C000FF]/80 to-[#8000FF]/70 shadow-sm">
-              <div className="sl-chamfer-sm flex items-center gap-2 pl-2 pr-1.5 py-1 bg-white/95 backdrop-blur-md">
-                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#ff9bf2] via-[#FF36E8] to-[#8000FF] flex items-center justify-center shadow-sm shrink-0">
-                  <Download className="w-4 h-4 text-white" />
-                </span>
-                <span className="font-mono text-xs sm:text-sm font-bold text-slate-900 tabular-nums px-1 whitespace-nowrap">
-                  {formatCompactNumber(totalDownloads)} ডাউনলোড
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeView !== 'home') handleNavigate('home');
-                    scrollToCatalog();
-                  }}
-                  aria-label="সব ডাউনলোড দেখুন"
-                  className="w-6 h-6 rounded-md bg-slate-100 hover:bg-[#FF36E8] hover:text-white border border-slate-300 flex items-center justify-center text-slate-700 transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Top-Right 3 Square Icon Buttons */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Top-Right 3 Square Icon Buttons (Row 1 on mobile, far right on lg+) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-self-end lg:order-3">
             <button
               type="button"
               onClick={() => handleNavigate('library')}
               aria-label="সেভ করা লাইব্রেরি খুলুন"
-              className={`relative w-10 h-10 rounded-xl border shadow-sm flex items-center justify-center transition-all ${
+              className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border shadow-sm flex items-center justify-center transition-all ${
                 activeView === 'library'
                   ? 'bg-[#8000FF] border-[#8000FF] text-white'
                   : 'bg-white hover:bg-violet-50 border-slate-300 text-slate-700 hover:text-slate-900'
@@ -701,7 +649,7 @@ export default function App() {
               type="button"
               onClick={() => handleNavigate('admin')}
               aria-label="অ্যাডমিন প্যানেল খুলুন"
-              className={`w-10 h-10 rounded-xl border shadow-sm flex items-center justify-center transition-all ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border shadow-sm flex items-center justify-center transition-all ${
                 activeView === 'admin'
                   ? 'bg-[#FF36E8] border-[#FF36E8] text-white'
                   : 'bg-white hover:bg-violet-50 border-slate-300 text-slate-700 hover:text-slate-900'
@@ -713,7 +661,7 @@ export default function App() {
               type="button"
               onClick={() => setShowUpdates(true)}
               aria-label="সর্বশেষ রিলিজ"
-              className="relative w-10 h-10 rounded-xl bg-white hover:bg-fuchsia-50 border border-fuchsia-300 shadow-sm flex items-center justify-center text-fuchsia-700 transition-all"
+              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-fuchsia-50 border border-fuchsia-300 shadow-sm flex items-center justify-center text-fuchsia-700 transition-all"
             >
               <Bell className="w-4 h-4" />
               <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF36E8] text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
@@ -721,331 +669,85 @@ export default function App() {
               </span>
             </button>
           </div>
+
+          {/* Center 3 Real Platform Counters (Compact 3-col strip on mobile/tablet, center row on lg+) */}
+          <div className="col-span-2 grid grid-cols-3 lg:flex lg:items-center gap-1.5 sm:gap-2.5 lg:order-2 min-w-0">
+            {/* Total Games */}
+            <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#FFCC45] via-[#8000FF]/70 to-[#007BFF]/70 shadow-sm min-w-0">
+              <div className="sl-chamfer-sm flex items-center justify-between gap-1 sm:gap-2 pl-1.5 sm:pl-2 pr-1 sm:pr-1.5 py-1 bg-white/95 backdrop-blur-md">
+                <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                  <span className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#ffe27a] via-[#FFCC45] to-[#e68a00] flex items-center justify-center shadow-sm shrink-0">
+                    <Gamepad2 className="w-3 h-3 sm:w-4 sm:h-4 text-[#4a2600]" />
+                  </span>
+                  <span className="font-mono text-[10px] sm:text-xs xl:text-sm font-bold text-slate-900 tabular-nums truncate">
+                    {totalGames}<span className="hidden sm:inline"> টি</span> গেম
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('admin')}
+                  aria-label="অ্যাডমিন প্যানেলে নতুন গেম আপলোড করুন"
+                  className="hidden sm:flex w-6 h-6 rounded-md bg-slate-100 hover:bg-[#FFCC45] hover:text-[#1c0d00] border border-slate-300 items-center justify-center text-slate-700 transition-colors shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Total Files */}
+            <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#00DFFF] via-[#007BFF]/80 to-[#8000FF]/70 shadow-sm min-w-0">
+              <div className="sl-chamfer-sm flex items-center justify-between gap-1 sm:gap-2 pl-1.5 sm:pl-2 pr-1 sm:pr-1.5 py-1 bg-white/95 backdrop-blur-md">
+                <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                  <span className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#9df2ff] via-[#00DFFF] to-[#007BFF] flex items-center justify-center shadow-sm shrink-0">
+                    <HardDrive className="w-3 h-3 sm:w-4 sm:h-4 text-[#042347]" />
+                  </span>
+                  <span className="font-mono text-[10px] sm:text-xs xl:text-sm font-bold text-slate-900 tabular-nums truncate">
+                    {totalFiles}<span className="hidden sm:inline"> টি</span> ফাইল
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('admin')}
+                  aria-label="অ্যাডমিন প্যানেলে নতুন ফাইল আপলোড করুন"
+                  className="hidden sm:flex w-6 h-6 rounded-md bg-slate-100 hover:bg-[#00DFFF] hover:text-[#041d38] border border-slate-300 items-center justify-center text-slate-700 transition-colors shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Total Downloads */}
+            <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#FF36E8] via-[#C000FF]/80 to-[#8000FF]/70 shadow-sm min-w-0">
+              <div className="sl-chamfer-sm flex items-center justify-between gap-1 sm:gap-2 pl-1.5 sm:pl-2 pr-1 sm:pr-1.5 py-1 bg-white/95 backdrop-blur-md">
+                <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                  <span className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#ff9bf2] via-[#FF36E8] to-[#8000FF] flex items-center justify-center shadow-sm shrink-0">
+                    <Download className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                  </span>
+                  <span className="font-mono text-[10px] sm:text-xs xl:text-sm font-bold text-slate-900 tabular-nums truncate">
+                    {formatCompactNumber(totalDownloads)}<span className="hidden sm:inline"> ডাউনলোড</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activeView !== 'home') handleNavigate('home');
+                    scrollToCatalog();
+                  }}
+                  aria-label="সব ডাউনলোড দেখুন"
+                  className="hidden sm:flex w-6 h-6 rounded-md bg-slate-100 hover:bg-[#FF36E8] hover:text-white border border-slate-300 items-center justify-center text-slate-700 transition-colors shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
         </header>
 
         {/* ======================== HOME FIRST-VIEWPORT COCKPIT ======================== */}
         {stageActive ? (
           <>
-            {/* MIDDLE STAGE: Left Vertical Sidebar + Left Column + Cyber Portal Centerpiece + Right Column */}
-            <div className="flex-1 min-h-0 flex gap-3 lg:gap-4 items-center">
-              {/* LEFT VERTICAL NEON SIDEBAR */}
-              <nav
-                aria-label="প্ল্যাটফর্ম নেভিগেশন"
-                className="hidden lg:flex flex-col justify-center shrink-0 sl-glow-purple"
-              >
-                <div className="sl-chamfer-lg p-[2px] bg-gradient-to-b from-[#FF36E8] via-[#8000FF] to-[#00DFFF]">
-                  <div className="sl-chamfer-lg w-[92px] py-2 px-1.5 bg-white/95 backdrop-blur-lg flex flex-col gap-1">
-                    {SIDEBAR_NAV.map((item) => {
-                      const Icon = item.icon;
-                      const active = activeView === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleNavigate(item.id)}
-                          aria-current={active ? 'page' : undefined}
-                          className={`group flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-hud font-bold transition-all ${
-                            active
-                              ? 'bg-gradient-to-b from-[#FF36E8] via-[#C000FF] to-[#8000FF] text-white shadow-[0_4px_14px_rgba(192,0,255,0.4)]'
-                              : 'text-slate-700 hover:text-slate-900 hover:bg-violet-50 border border-transparent'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4 transition-transform group-hover:scale-110" />
-                          <span className="leading-tight text-center">{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </nav>
-
-              {/* THREE-ZONE MAIN HUD AROUND THE OPEN CENTER HERO */}
-              <div className="flex-1 min-w-0 flex flex-col lg:grid lg:grid-cols-12 gap-3 lg:gap-4 items-center">
-                {/* ---- LEFT COLUMN: Featured Release Banner + Auto-Download Engine Card ---- */}
-                <div className="w-full max-w-[390px] lg:max-w-none lg:col-span-4 space-y-3">
-                  {featuredItem && (
-                    <div
-                      className="sl-glow-cyan"
-                      onMouseEnter={() => setSpotlightPaused(true)}
-                      onMouseLeave={() => setSpotlightPaused(false)}
-                    >
-                      <div className="sl-chamfer-lg p-[2px] bg-gradient-to-br from-[#00DFFF] via-[#C000FF] to-[#FF36E8]">
-                        <div
-                          key={featuredItem.id}
-                          className="sl-chamfer-lg gv-card-sheen gv-spotlight-enter relative min-h-[196px] sm:min-h-[214px] overflow-hidden bg-[#101044] p-4 sm:p-5 flex flex-col justify-between"
-                        >
-                          <CoverImage
-                            src={featuredItem.coverImageUrl}
-                            alt={featuredItem.title}
-                            type={featuredItem.type}
-                            className="absolute inset-0 w-full h-full object-cover"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-0 bg-gradient-to-r from-[#080927]/95 via-[#101044]/74 to-transparent"
-                          />
-                          <div className="relative z-10 space-y-1.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#FF36E8] to-[#C000FF] border border-white/40 text-[10px] font-display font-extrabold tracking-wide text-white shadow-[0_0_12px_rgba(255,54,232,0.75)]">
-                                <Flame className="w-3 h-3" />
-                                ফিচার্ড · {(spotlightIndex % featuredPool.length) + 1}/{featuredPool.length}
-                              </span>
-                              {featuredPool.length > 1 && (
-                                <div className="inline-flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    aria-label="আগের ফিচার্ড গেম"
-                                    onClick={() =>
-                                      setSpotlightIndex(
-                                        (prev) => (prev - 1 + featuredPool.length) % featuredPool.length,
-                                      )
-                                    }
-                                    className="w-6 h-6 rounded-md bg-[#080927]/75 hover:bg-[#8000FF]/70 border border-white/25 flex items-center justify-center text-white transition-colors"
-                                  >
-                                    <ChevronLeft className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    aria-label="পরের ফিচার্ড গেম"
-                                    onClick={() =>
-                                      setSpotlightIndex((prev) => (prev + 1) % featuredPool.length)
-                                    }
-                                    className="w-6 h-6 rounded-md bg-[#080927]/75 hover:bg-[#8000FF]/70 border border-white/25 flex items-center justify-center text-white transition-colors"
-                                  >
-                                    <ChevronRight className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                            <h1 className="font-display italic text-[1.75rem] sm:text-[2.05rem] font-black leading-[0.96] uppercase tracking-tight bg-gradient-to-b from-white via-[#b5f2ff] to-[#00DFFF] bg-clip-text text-transparent drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
-                              {featuredItem.title}
-                            </h1>
-                            <p className="text-xs font-mono text-white/95 drop-shadow">
-                              v{featuredItem.version} · {featuredItem.fileSize} · {featuredItem.fileFormat}
-                            </p>
-                          </div>
-                          <div className="relative z-10 pt-2 flex items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleDownload(featuredItem)}
-                              className={`sl-pill-gloss inline-flex items-center gap-1 px-4 py-1.5 rounded-lg border text-xs font-extrabold text-white hover:scale-105 transition-transform ${
-                                justDownloadedId === featuredItem.id
-                                  ? 'bg-emerald-600 border-emerald-200'
-                                  : 'bg-gradient-to-r from-[#C000FF] via-[#8000FF] to-[#007BFF] border-white/70'
-                              }`}
-                            >
-                              {justDownloadedId === featuredItem.id ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5" />
-                                  শুরু হয়েছে
-                                </>
-                              ) : (
-                                <>
-                                  <Download className="w-3.5 h-3.5" />
-                                  এখনই ডাউনলোড
-                                  <ChevronsRight className="w-4 h-4" />
-                                </>
-                              )}
-                            </button>
-                            {featuredPool.length > 1 && (
-                              <div className="flex items-center gap-1.5" role="tablist" aria-label="ফিচার্ড স্লাইড">
-                                {featuredPool.map((item, idx) => {
-                                  const active = idx === spotlightIndex % featuredPool.length;
-                                  return (
-                                    <button
-                                      key={item.id}
-                                      type="button"
-                                      role="tab"
-                                      aria-selected={active}
-                                      aria-label={`স্পটলাইট ${item.title}`}
-                                      onClick={() => setSpotlightIndex(idx)}
-                                      className={`h-1.5 rounded-full transition-all ${
-                                        active
-                                          ? 'w-5 bg-[#00DFFF] shadow-[0_0_8px_rgba(0,223,255,0.9)]'
-                                          : 'w-1.5 bg-white/45 hover:bg-white/80'
-                                      }`}
-                                    />
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* AUTO-DOWNLOAD ENGINE CARD */}
-                  <div className="sl-glow-purple">
-                    <div className="sl-chamfer-md p-[2px] bg-gradient-to-r from-[#00DFFF] via-[#8000FF] to-[#C000FF]">
-                      <div className="sl-chamfer-md sl-panel-glass px-3.5 py-3 flex items-center gap-3">
-                        <div className="sl-chamfer-sm w-16 h-16 p-[1.5px] bg-gradient-to-br from-[#00DFFF] to-[#FF36E8] shrink-0 overflow-hidden">
-                          <img
-                            src={CRATE_ART}
-                            alt="ডাইরেক্ট অটো-ডাউনলোড ভল্ট"
-                            className="sl-chamfer-sm w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <PackageCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                            <h2 className="font-display text-sm font-extrabold text-amber-600 truncate">
-                              অটো-ডাউনলোড
-                            </h2>
-                          </div>
-                          <p className="text-[11px] text-slate-600 leading-tight mt-0.5">
-                            ১-ক্লিক ডাইরেক্ট ফাইল ও ক্লাউড লিংক
-                          </p>
-                          <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-mono text-sky-700 font-semibold">
-                            SHA-256 · GDrive · Dropbox
-                          </div>
-                        </div>
-                        {featuredItem && (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedItem(featuredItem)}
-                            className="sl-pill-gloss px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#FF36E8] to-[#8000FF] border border-fuchsia-200 text-xs font-extrabold text-white shrink-0 hover:scale-105 transition-transform"
-                          >
-                            বিস্তারিত
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* ---- CENTER PORTAL SHOWCASE ON CLEAN WHITE CANVAS ---- */}
-                <div className="hidden lg:flex lg:col-span-4 h-[330px] items-center justify-center relative">
-                  <div className="sl-orbit-ring absolute w-[320px] h-[320px] rounded-full border-2 border-[#00DFFF]/45 border-dashed" />
-                  <div className="sl-orbit-ring-reverse absolute w-[286px] h-[286px] rounded-full border-2 border-[#FF36E8]/45 border-dotted" />
-                  <div className="relative w-[254px] h-[254px] rounded-full p-[3px] bg-gradient-to-br from-[#00DFFF] via-[#8000FF] to-[#FF36E8] shadow-[0_14px_36px_rgba(128,0,255,0.22)]">
-                    <div className="w-full h-full rounded-full overflow-hidden bg-slate-900">
-                      <img
-                        src={HERO_BACKDROP}
-                        alt="GameVault সাইবার এরিনা"
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* ---- RIGHT COLUMN: Total Downloads + Release Info + Latest Upload ---- */}
-                <div className="w-full max-w-[390px] lg:max-w-none lg:col-span-4 space-y-3">
-                  {/* TOTAL DOWNLOADS */}
-                  <div className="sl-glow-gold lg:w-[270px] lg:ml-auto">
-                    <div className="sl-chamfer-md p-[2px] bg-gradient-to-r from-[#FFCC45] via-[#C000FF] to-[#00DFFF]">
-                      <div className="sl-chamfer-md sl-panel-glass px-4 py-2.5 flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#ffe27a] via-[#FFCC45] to-[#e67e00] border border-yellow-200 flex items-center justify-center shadow-sm shrink-0">
-                          <Download className="w-5 h-5 text-[#3d1e00]" />
-                        </div>
-                        <div>
-                          <div className="text-[11px] font-hud font-bold tracking-wide text-amber-600 leading-none">
-                            মোট ডাউনলোড
-                          </div>
-                          <div className="mt-1 flex items-center gap-1.5 font-display text-2xl font-black text-slate-900 tabular-nums leading-none">
-                            {totalDownloads.toLocaleString('bn-BD')}
-                            <TrendingUp className="w-5 h-5 text-emerald-600" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* RELEASE INFO */}
-                  {featuredItem && (
-                    <div className="sl-glow-cyan lg:w-[300px] lg:ml-auto">
-                      <div className="sl-chamfer-lg p-[2px] bg-gradient-to-br from-[#00DFFF] via-[#007BFF] to-[#8000FF]">
-                        <div className="sl-chamfer-lg sl-panel-glass p-3.5 space-y-2.5">
-                          <div className="font-display text-xs font-extrabold tracking-wide text-slate-900 border-b border-slate-200 pb-1.5">
-                            রিলিজ তথ্য
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <div className="sl-chamfer-sm w-16 h-16 p-[2px] bg-gradient-to-br from-[#00DFFF] to-[#FF36E8] shrink-0 overflow-hidden bg-slate-900">
-                              <CoverImage
-                                src={featuredItem.coverImageUrl}
-                                alt={featuredItem.title}
-                                type={featuredItem.type}
-                                className="sl-chamfer-sm w-full h-full object-cover"
-                              />
-                            </div>
-                            <div className="flex-1 space-y-1 text-xs font-mono tabular-nums">
-                              <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-fuchsia-700 font-semibold">
-                                  <Sparkles className="w-3.5 h-3.5" /> ভার্সন
-                                </span>
-                                <span className="font-bold text-slate-900">v{featuredItem.version}</span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-sky-700 font-semibold">
-                                  <HardDrive className="w-3.5 h-3.5" /> সাইজ
-                                </span>
-                                <span className="font-bold text-slate-900">{featuredItem.fileSize}</span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-violet-700 font-semibold">
-                                  <FileBox className="w-3.5 h-3.5" /> ফরম্যাট
-                                </span>
-                                <span className="font-bold text-slate-900">{featuredItem.fileFormat}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedItem(featuredItem)}
-                              className="sl-pill-gloss inline-flex items-center gap-1 px-3.5 py-1 rounded-lg bg-gradient-to-r from-[#8000FF] to-[#C000FF] border border-fuchsia-200/80 text-[11px] font-extrabold text-white hover:scale-105 transition-transform"
-                            >
-                              বিস্তারিত দেখুন
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* LATEST UPLOAD CARD */}
-                  {latestSpotlightItem && (
-                    <div className="sl-glow-purple">
-                      <div className="sl-chamfer-lg p-[2px] bg-gradient-to-r from-[#00DFFF] via-[#007BFF] to-[#C000FF]">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedItem(latestSpotlightItem)}
-                          className="sl-chamfer-lg sl-panel-glass w-full text-left p-3 flex items-center gap-3 hover:brightness-98 transition-all"
-                        >
-                          <div className="sl-chamfer-sm w-16 h-16 p-[1.5px] bg-gradient-to-br from-[#FF36E8] to-[#00DFFF] shrink-0 overflow-hidden bg-slate-900">
-                            <CoverImage
-                              src={latestSpotlightItem.coverImageUrl}
-                              alt={latestSpotlightItem.title}
-                              type={latestSpotlightItem.type}
-                              className="sl-chamfer-sm w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1 pr-1">
-                            <div className="inline-flex items-center gap-1 text-[11px] font-display font-bold text-amber-600">
-                              <Sparkles className="w-3.5 h-3.5" />
-                              সর্বশেষ আপলোড
-                            </div>
-                            <div className="font-display italic text-sm font-extrabold text-slate-900 truncate pr-1 mt-0.5">
-                              {latestSpotlightItem.title}
-                            </div>
-                            <div className="text-[11px] text-sky-700 font-medium truncate">
-                              {getCategoryLabelBn(latestSpotlightItem.category)} · v{latestSpotlightItem.version} · {latestSpotlightItem.fileSize}
-                            </div>
-                          </div>
-                          <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FF36E8] to-[#8000FF] border border-white/75 flex items-center justify-center text-white shadow-sm shrink-0">
-                            <ChevronRight className="w-5 h-5" />
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* MOBILE SECTION PILLS */}
-            <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1">
+            {/* MOBILE & TABLET NAVIGATION PILLS (top strip right below header) */}
+            <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {SIDEBAR_NAV.map((item) => {
                 const Icon = item.icon;
                 const active = activeView === item.id;
@@ -1067,184 +769,507 @@ export default function App() {
               })}
             </div>
 
-            {/* BOTTOM 4 SLANTED CATEGORY CARDS (ANDROID FIRST!) + RIGHT VERTICAL ADMIN UPLOAD CARD */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end lg:pl-[102px]">
-              <div className="lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {[
-                  {
-                    id: 'android' as NavView,
-                    title: 'অ্যান্ড্রয়েড',
-                    subtitle: `${androidGames.length}টি APK রিলিজ`,
-                    cta: 'দেখুন',
-                    art: CAT_ART.android,
-                    glow: 'sl-glow-cyan',
-                    border: 'from-[#00DFFF] via-[#007BFF] to-[#00DFFF]',
-                    scrim: 'from-[#07183c]/95 via-[#0a2352]/50 to-transparent',
-                    btn: 'from-[#00DFFF] to-[#007BFF] border-cyan-100/90',
-                  },
-                  {
-                    id: 'pc' as NavView,
-                    title: 'পিসি গেমস',
-                    subtitle: `${pcGames.length}টি ফুল ইনস্টলার`,
-                    cta: 'দেখুন',
-                    art: CAT_ART.pc,
-                    glow: 'sl-glow-purple',
-                    border: 'from-[#00DFFF] via-[#C000FF] to-[#8000FF]',
-                    scrim: 'from-[#120b3d]/95 via-[#18104f]/50 to-transparent',
-                    btn: 'from-[#FF36E8] to-[#8000FF] border-fuchsia-200/90',
-                  },
-                  {
-                    id: 'software' as NavView,
-                    title: 'সফটওয়্যার',
-                    subtitle: `${softwareAndTools.length}টি টুলস ও অ্যাপ`,
-                    cta: 'খুলুন',
-                    art: CAT_ART.software,
-                    glow: 'sl-glow-orange',
-                    border: 'from-[#FFCC45] via-[#ff8c00] to-[#ff5500]',
-                    scrim: 'from-[#291003]/95 via-[#421905]/50 to-transparent',
-                    btn: 'from-[#FFCC45] to-[#ff7b00] border-yellow-100/90',
-                  },
-                  {
-                    id: 'mods' as NavView,
-                    title: 'মডস ও প্যাক',
-                    subtitle: 'শেডার ও প্যাচ',
-                    cta: 'যান',
-                    art: CAT_ART.mods,
-                    glow: 'sl-glow-pink',
-                    border: 'from-[#FF36E8] via-[#C000FF] to-[#00DFFF]',
-                    scrim: 'from-[#240638]/95 via-[#3d0a5e]/50 to-transparent',
-                    btn: 'from-[#FF36E8] to-[#9900ff] border-pink-100/90',
-                  },
-                ].map((card) => (
-                  <button
-                    key={card.id}
-                    type="button"
-                    onClick={() => handleNavigate(card.id)}
-                    className={`group relative h-[132px] sm:h-[142px] text-left transition-transform duration-200 hover:-translate-y-1 ${card.glow}`}
-                  >
-                    <div className={`sl-slant-mode h-full w-full p-[2px] bg-gradient-to-br ${card.border}`}>
-                      <div className="sl-slant-mode relative h-full w-full overflow-hidden bg-[#0e0f3d]">
-                        <img
-                          src={card.art}
-                          alt={card.title}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                        />
-                        <div aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${card.scrim}`} />
-                        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px bg-white/75" />
-                        <div className="relative h-full px-7 py-3 flex flex-col justify-end gap-1.5">
-                          <div>
-                            <div className="font-display text-base font-extrabold text-white leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-                              {card.title}
+            {/* COCKPIT BODY: Left Vertical Sidebar strictly below Header + Main HUD Column */}
+            <div className="flex-1 flex flex-col lg:flex-row gap-3 lg:gap-4 items-stretch lg:items-start">
+              {/* LEFT VERTICAL NEON SIDEBAR */}
+              <nav
+                aria-label="প্ল্যাটফর্ম নেভিগেশন"
+                className="hidden lg:flex flex-col shrink-0 sl-glow-purple sticky top-3"
+              >
+                <div className="sl-chamfer-lg p-[2px] bg-gradient-to-b from-[#FF36E8] via-[#8000FF] to-[#00DFFF]">
+                  <div className="sl-chamfer-lg w-[86px] xl:w-[92px] py-2 px-1.5 bg-white/95 backdrop-blur-lg flex flex-col gap-1">
+                    {SIDEBAR_NAV.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeView === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNavigate(item.id)}
+                          aria-current={active ? 'page' : undefined}
+                          className={`group flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10.5px] xl:text-[11px] font-hud font-bold transition-all ${
+                            active
+                              ? 'bg-gradient-to-b from-[#FF36E8] via-[#C000FF] to-[#8000FF] text-white shadow-[0_4px_14px_rgba(192,0,255,0.4)]'
+                              : 'text-slate-700 hover:text-slate-900 hover:bg-violet-50 border border-transparent'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 transition-transform group-hover:scale-110" />
+                          <span className="leading-tight text-center">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </nav>
+
+              {/* RIGHT MAIN COLUMN (Top 3-zone HUD + Bottom Category Row + Search/CTA) */}
+              <div className="flex-1 min-w-0 flex flex-col gap-3.5 lg:gap-4 justify-between">
+                {/* THREE-ZONE MAIN HUD: stacked on mobile, 2-col on tablet (md), 12-col cockpit on desktop (lg+) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 items-center">
+                  {/* ---- LEFT COLUMN: Featured Release Banner + Auto-Download Engine Card ---- */}
+                  <div className="w-full lg:col-span-4 space-y-3 min-w-0">
+                    {featuredItem && (
+                      <div
+                        className="sl-glow-cyan"
+                        onMouseEnter={() => setSpotlightPaused(true)}
+                        onMouseLeave={() => setSpotlightPaused(false)}
+                      >
+                        <div className="sl-chamfer-lg p-[2px] bg-gradient-to-br from-[#00DFFF] via-[#C000FF] to-[#FF36E8]">
+                          <div className="sl-chamfer-lg gv-card-sheen relative min-h-[192px] sm:min-h-[210px] overflow-hidden bg-[#101044]">
+                            <div
+                              key={featuredItem.id}
+                              className="gv-spotlight-enter relative min-h-[192px] sm:min-h-[210px] p-4 sm:p-5 flex flex-col justify-between gap-3"
+                            >
+                            <CoverImage
+                              src={featuredItem.coverImageUrl}
+                              alt={featuredItem.title}
+                              type={featuredItem.type}
+                              className="absolute inset-0 w-full h-full object-cover"
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-gradient-to-r from-[#080927]/95 via-[#101044]/74 to-transparent"
+                            />
+                            <div className="relative z-10 space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#FF36E8] to-[#C000FF] border border-white/40 text-[10px] font-display font-extrabold tracking-wide text-white shadow-[0_0_12px_rgba(255,54,232,0.75)]">
+                                  <Flame className="w-3 h-3 shrink-0" />
+                                  ফিচার্ড · {(spotlightIndex % featuredPool.length) + 1}/{featuredPool.length}
+                                </span>
+                                {featuredPool.length > 1 && (
+                                  <div className="inline-flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      aria-label="আগের ফিচার্ড গেম"
+                                      onClick={() =>
+                                        setSpotlightIndex(
+                                          (prev) => (prev - 1 + featuredPool.length) % featuredPool.length,
+                                        )
+                                      }
+                                      className="w-6 h-6 rounded-md bg-[#080927]/75 hover:bg-[#8000FF]/70 border border-white/25 flex items-center justify-center text-white transition-colors"
+                                    >
+                                      <ChevronLeft className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label="পরের ফিচার্ড গেম"
+                                      onClick={() =>
+                                        setSpotlightIndex((prev) => (prev + 1) % featuredPool.length)
+                                      }
+                                      className="w-6 h-6 rounded-md bg-[#080927]/75 hover:bg-[#8000FF]/70 border border-white/25 flex items-center justify-center text-white transition-colors"
+                                    >
+                                      <ChevronRight className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                              <h1 className="font-display italic text-[1.45rem] sm:text-[1.75rem] xl:text-[2.05rem] font-black leading-[1.0] uppercase tracking-tight bg-gradient-to-b from-white via-[#b5f2ff] to-[#00DFFF] bg-clip-text text-transparent drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] line-clamp-2">
+                                {featuredItem.title}
+                              </h1>
+                              <p className="text-[11px] sm:text-xs font-mono text-white/95 drop-shadow truncate">
+                                v{featuredItem.version} · {featuredItem.fileSize} · {featuredItem.fileFormat}
+                              </p>
                             </div>
-                            <div className="text-[11px] font-hud font-semibold text-white/85 drop-shadow">
-                              {card.subtitle}
+                            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleDownload(featuredItem)}
+                                className={`sl-pill-gloss inline-flex items-center gap-1 px-3 xl:px-4 py-1.5 rounded-lg border text-[11px] xl:text-xs font-extrabold text-white whitespace-nowrap hover:scale-105 transition-transform ${
+                                  justDownloadedId === featuredItem.id
+                                    ? 'bg-emerald-600 border-emerald-200'
+                                    : 'bg-gradient-to-r from-[#C000FF] via-[#8000FF] to-[#007BFF] border-white/70'
+                                }`}
+                              >
+                                {justDownloadedId === featuredItem.id ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5 shrink-0" />
+                                    শুরু হয়েছে
+                                  </>
+                                ) : (
+                                  <>
+                                    <Download className="w-3.5 h-3.5 shrink-0" />
+                                    এখনই ডাউনলোড
+                                    <ChevronsRight className="w-3.5 h-3.5 shrink-0" />
+                                  </>
+                                )}
+                              </button>
+                              {featuredPool.length > 1 && (
+                                <div className="flex items-center gap-1.5 shrink-0" role="tablist" aria-label="ফিচার্ড স্লাইড">
+                                  {featuredPool.map((item, idx) => {
+                                    const active = idx === spotlightIndex % featuredPool.length;
+                                    return (
+                                      <button
+                                        key={item.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={active}
+                                        aria-label={`স্পটলাইট ${item.title}`}
+                                        onClick={() => setSpotlightIndex(idx)}
+                                        className={`h-1.5 rounded-full transition-all ${
+                                          active
+                                            ? 'w-4 bg-[#00DFFF] shadow-[0_0_8px_rgba(0,223,255,0.9)]'
+                                            : 'w-1.5 bg-white/45 hover:bg-white/80'
+                                        }`}
+                                      />
+                                    );
+                                  })}
+                                </div>
+                              )}
                             </div>
                           </div>
-                          <span
-                            className={`sl-pill-gloss self-end inline-flex items-center gap-0.5 px-3.5 py-1 rounded-lg border bg-gradient-to-r text-xs font-extrabold text-white ${card.btn}`}
-                          >
-                            {card.cta}
-                            <ChevronsRight className="w-3.5 h-3.5" />
-                          </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* AUTO-DOWNLOAD ENGINE CARD */}
+                    <div className="sl-glow-purple">
+                      <div className="sl-chamfer-md p-[2px] bg-gradient-to-r from-[#00DFFF] via-[#8000FF] to-[#C000FF]">
+                        <div className="sl-chamfer-md sl-panel-glass px-3 xl:px-3.5 py-2.5 sm:py-3 flex items-center gap-2.5 sm:gap-3">
+                          <div className="sl-chamfer-sm w-12 h-12 xl:w-16 xl:h-16 p-[1.5px] bg-gradient-to-br from-[#00DFFF] to-[#FF36E8] shrink-0 overflow-hidden">
+                            <img
+                              src={CRATE_ART}
+                              alt="ডাইরেক্ট অটো-ডাউনলোড ভল্ট"
+                              className="sl-chamfer-sm w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1">
+                              <PackageCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-amber-600 shrink-0" />
+                              <h2 className="font-display text-xs xl:text-sm font-extrabold text-amber-600 leading-tight">
+                                অটো-ডাউনলোড
+                              </h2>
+                            </div>
+                            <p className="text-[10.5px] xl:text-[11px] text-slate-600 leading-snug mt-0.5 line-clamp-2">
+                              ১-ক্লিক ডাইরেক্ট ফাইল ও ক্লাউড লিংক
+                            </p>
+                            <div className="mt-0.5 text-[9.5px] xl:text-[10px] font-mono text-sky-700 font-semibold truncate">
+                              SHA-256 · GDrive · Dropbox
+                            </div>
+                          </div>
+                          {featuredItem && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedItem(featuredItem)}
+                              className="sl-pill-gloss px-2.5 xl:px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#FF36E8] to-[#8000FF] border border-fuchsia-200 text-[11px] xl:text-xs font-extrabold text-white shrink-0 whitespace-nowrap hover:scale-105 transition-transform"
+                            >
+                              বিস্তারিত
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
-                  </button>
-                ))}
-              </div>
+                  </div>
 
-              {/* RIGHT VERTICAL UPLOAD HUB PANEL */}
-              <div className="lg:col-span-2 sl-glow-pink">
-                <div className="sl-chamfer-md p-[2px] bg-gradient-to-b from-[#FF36E8] via-[#C000FF] to-[#00DFFF]">
-                  <div className="sl-chamfer-md sl-panel-glass px-3 py-2.5 lg:py-3.5 flex flex-row lg:flex-col items-center justify-between gap-2 text-center">
-                    <div className="flex lg:flex-col items-center gap-2.5">
-                      <div className="font-display text-xs font-extrabold text-slate-900 whitespace-nowrap">
-                        আপলোড হাব
-                      </div>
-                      <div className="sl-chamfer-sm w-12 h-12 lg:w-[74px] lg:h-[62px] p-[1px] bg-gradient-to-br from-[#00DFFF] to-[#FF36E8] overflow-hidden shrink-0">
+                  {/* ---- CENTER PORTAL SHOWCASE ON CLEAN WHITE CANVAS ---- */}
+                  <div className="hidden lg:flex lg:col-span-4 h-[260px] xl:h-[330px] items-center justify-center relative">
+                    <div className="sl-orbit-ring absolute w-[240px] h-[240px] xl:w-[320px] xl:h-[320px] rounded-full border-2 border-[#00DFFF]/45 border-dashed" />
+                    <div className="sl-orbit-ring-reverse absolute w-[212px] h-[212px] xl:w-[286px] xl:h-[286px] rounded-full border-2 border-[#FF36E8]/45 border-dotted" />
+                    <div className="relative w-[186px] h-[186px] xl:w-[254px] xl:h-[254px] rounded-full p-[3px] bg-gradient-to-br from-[#00DFFF] via-[#8000FF] to-[#FF36E8] shadow-[0_14px_36px_rgba(128,0,255,0.22)]">
+                      <div className="w-full h-full rounded-full overflow-hidden bg-slate-900">
                         <img
-                          src={UPLOAD_ART}
-                          alt="অ্যাডমিন ফাইল আপলোড ভল্ট"
-                          className="sl-chamfer-sm w-full h-full object-cover"
+                          src={HERO_BACKDROP}
+                          alt="GameVault সাইবার এরিনা"
+                          className="w-full h-full object-cover object-center"
                         />
                       </div>
                     </div>
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-sky-700 font-semibold">
-                        <UploadCloud className="w-3 h-3" />
-                        অ্যাডমিন প্যানেল
-                      </span>
+                  </div>
+
+                  {/* ---- RIGHT COLUMN: Total Downloads + Release Info + Latest Upload ---- */}
+                  <div className="w-full lg:col-span-4 space-y-3 min-w-0">
+                    {/* TOTAL DOWNLOADS */}
+                    <div className="sl-glow-gold lg:max-w-[280px] lg:ml-auto">
+                      <div className="sl-chamfer-md p-[2px] bg-gradient-to-r from-[#FFCC45] via-[#C000FF] to-[#00DFFF]">
+                        <div className="sl-chamfer-md sl-panel-glass px-3.5 xl:px-4 py-2.5 flex items-center gap-3">
+                          <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-full bg-gradient-to-br from-[#ffe27a] via-[#FFCC45] to-[#e67e00] border border-yellow-200 flex items-center justify-center shadow-sm shrink-0">
+                            <Download className="w-5 h-5 text-[#3d1e00]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-[11px] font-hud font-bold tracking-wide text-amber-600 leading-none">
+                              মোট ডাউনলোড
+                            </div>
+                            <div className="mt-1 flex items-center gap-1.5 font-display text-xl xl:text-2xl font-black text-slate-900 tabular-nums leading-none">
+                              {totalDownloads.toLocaleString('bn-BD')}
+                              <TrendingUp className="w-4 h-4 xl:w-5 xl:h-5 text-emerald-600 shrink-0" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* RELEASE INFO */}
+                    {featuredItem && (
+                      <div className="sl-glow-cyan lg:max-w-[300px] lg:ml-auto">
+                        <div className="sl-chamfer-lg p-[2px] bg-gradient-to-br from-[#00DFFF] via-[#007BFF] to-[#8000FF]">
+                          <div className="sl-chamfer-lg sl-panel-glass p-3 xl:p-3.5 space-y-2.5">
+                            <div className="font-display text-xs font-extrabold tracking-wide text-slate-900 border-b border-slate-200 pb-1.5">
+                              রিলিজ তথ্য
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <div className="sl-chamfer-sm w-14 h-14 xl:w-16 xl:h-16 p-[2px] bg-gradient-to-br from-[#00DFFF] to-[#FF36E8] shrink-0 overflow-hidden bg-slate-900">
+                                <CoverImage
+                                  src={featuredItem.coverImageUrl}
+                                  alt={featuredItem.title}
+                                  type={featuredItem.type}
+                                  className="sl-chamfer-sm w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0 space-y-1 text-xs font-mono tabular-nums">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1 text-fuchsia-700 font-semibold whitespace-nowrap">
+                                    <Sparkles className="w-3.5 h-3.5 shrink-0" /> ভার্সন
+                                  </span>
+                                  <span className="font-bold text-slate-900 truncate">v{featuredItem.version}</span>
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1 text-sky-700 font-semibold whitespace-nowrap">
+                                    <HardDrive className="w-3.5 h-3.5 shrink-0" /> সাইজ
+                                  </span>
+                                  <span className="font-bold text-slate-900 truncate">{featuredItem.fileSize}</span>
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1 text-violet-700 font-semibold whitespace-nowrap">
+                                    <FileBox className="w-3.5 h-3.5 shrink-0" /> ফরম্যাট
+                                  </span>
+                                  <span className="font-bold text-slate-900 truncate">{featuredItem.fileFormat}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedItem(featuredItem)}
+                                className="sl-pill-gloss inline-flex items-center gap-1 px-3.5 py-1 rounded-lg bg-gradient-to-r from-[#8000FF] to-[#C000FF] border border-fuchsia-200/80 text-[11px] font-extrabold text-white hover:scale-105 transition-transform"
+                              >
+                                বিস্তারিত দেখুন
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* LATEST UPLOAD CARD */}
+                    {latestSpotlightItem && (
+                      <div className="sl-glow-purple">
+                        <div className="sl-chamfer-lg p-[2px] bg-gradient-to-r from-[#00DFFF] via-[#007BFF] to-[#C000FF]">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedItem(latestSpotlightItem)}
+                            className="sl-chamfer-lg sl-panel-glass w-full text-left p-2.5 sm:p-3 flex items-center gap-2.5 sm:gap-3 hover:brightness-98 transition-all"
+                          >
+                            <div className="sl-chamfer-sm w-12 h-12 sm:w-14 sm:h-14 xl:w-16 xl:h-16 p-[1.5px] bg-gradient-to-br from-[#FF36E8] to-[#00DFFF] shrink-0 overflow-hidden bg-slate-900">
+                              <CoverImage
+                                src={latestSpotlightItem.coverImageUrl}
+                                alt={latestSpotlightItem.title}
+                                type={latestSpotlightItem.type}
+                                className="sl-chamfer-sm w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1 pr-1">
+                              <div className="inline-flex items-center gap-1 text-[10.5px] xl:text-[11px] font-display font-bold text-amber-600">
+                                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                                সর্বশেষ আপলোড
+                              </div>
+                              <div className="font-display italic text-xs xl:text-sm font-extrabold text-slate-900 truncate pr-1 mt-0.5">
+                                {latestSpotlightItem.title}
+                              </div>
+                              <div className="text-[10.5px] xl:text-[11px] text-sky-700 font-medium truncate">
+                                {getCategoryLabelBn(latestSpotlightItem.category)} · v{latestSpotlightItem.version} · {latestSpotlightItem.fileSize}
+                              </div>
+                            </div>
+                            <span className="w-8 h-8 xl:w-9 xl:h-9 rounded-full bg-gradient-to-br from-[#FF36E8] to-[#8000FF] border border-white/75 flex items-center justify-center text-white shadow-sm shrink-0">
+                              <ChevronRight className="w-4 h-4 xl:w-5 xl:h-5" />
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* BOTTOM 4 SLANTED CATEGORY CARDS (ANDROID FIRST!) + RIGHT VERTICAL ADMIN UPLOAD CARD */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+                  <div className="lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 xl:gap-3">
+                    {[
+                      {
+                        id: 'android' as NavView,
+                        title: 'অ্যান্ড্রয়েড',
+                        subtitle: `${androidGames.length}টি APK রিলিজ`,
+                        cta: 'দেখুন',
+                        art: CAT_ART.android,
+                        glow: 'sl-glow-cyan',
+                        border: 'from-[#00DFFF] via-[#007BFF] to-[#00DFFF]',
+                        scrim: 'from-[#07183c]/95 via-[#0a2352]/50 to-transparent',
+                        btn: 'from-[#00DFFF] to-[#007BFF] border-cyan-100/90',
+                      },
+                      {
+                        id: 'pc' as NavView,
+                        title: 'পিসি গেমস',
+                        subtitle: `${pcGames.length}টি ফুল ইনস্টলার`,
+                        cta: 'দেখুন',
+                        art: CAT_ART.pc,
+                        glow: 'sl-glow-purple',
+                        border: 'from-[#00DFFF] via-[#C000FF] to-[#8000FF]',
+                        scrim: 'from-[#120b3d]/95 via-[#18104f]/50 to-transparent',
+                        btn: 'from-[#FF36E8] to-[#8000FF] border-fuchsia-200/90',
+                      },
+                      {
+                        id: 'software' as NavView,
+                        title: 'সফটওয়্যার',
+                        subtitle: `${softwareAndTools.length}টি টুলস ও অ্যাপ`,
+                        cta: 'খুলুন',
+                        art: CAT_ART.software,
+                        glow: 'sl-glow-orange',
+                        border: 'from-[#FFCC45] via-[#ff8c00] to-[#ff5500]',
+                        scrim: 'from-[#291003]/95 via-[#421905]/50 to-transparent',
+                        btn: 'from-[#FFCC45] to-[#ff7b00] border-yellow-100/90',
+                      },
+                      {
+                        id: 'mods' as NavView,
+                        title: 'মডস ও প্যাক',
+                        subtitle: 'শেডার ও প্যাচ',
+                        cta: 'যান',
+                        art: CAT_ART.mods,
+                        glow: 'sl-glow-pink',
+                        border: 'from-[#FF36E8] via-[#C000FF] to-[#00DFFF]',
+                        scrim: 'from-[#240638]/95 via-[#3d0a5e]/50 to-transparent',
+                        btn: 'from-[#FF36E8] to-[#9900ff] border-pink-100/90',
+                      },
+                    ].map((card) => (
                       <button
+                        key={card.id}
                         type="button"
-                        onClick={() => handleNavigate('admin')}
-                        className="sl-pill-gloss inline-flex items-center gap-0.5 px-3 py-1 rounded-lg bg-gradient-to-r from-[#FF36E8] to-[#8000FF] border border-pink-200 text-[11px] font-extrabold text-white hover:scale-105 transition-transform whitespace-nowrap"
+                        onClick={() => handleNavigate(card.id)}
+                        className={`group relative h-[116px] sm:h-[132px] xl:h-[142px] text-left transition-transform duration-200 hover:-translate-y-1 ${card.glow}`}
                       >
-                        আপলোড
-                        <ChevronRight className="w-3 h-3" />
+                        <div className={`sl-slant-mode h-full w-full p-[2px] bg-gradient-to-br ${card.border}`}>
+                          <div className="sl-slant-mode relative h-full w-full overflow-hidden bg-[#0e0f3d]">
+                            <img
+                              src={card.art}
+                              alt={card.title}
+                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                            />
+                            <div aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${card.scrim}`} />
+                            <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px bg-white/75" />
+                            <div className="relative h-full px-6 xl:px-7 py-2.5 sm:py-3 flex flex-col justify-end gap-1">
+                              <div>
+                                <div className="font-display text-sm xl:text-base font-extrabold text-white leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                                  {card.title}
+                                </div>
+                                <div className="text-[10.5px] xl:text-[11px] font-hud font-semibold text-white/85 drop-shadow">
+                                  {card.subtitle}
+                                </div>
+                              </div>
+                              <span
+                                className={`sl-pill-gloss self-end inline-flex items-center gap-0.5 px-3 xl:px-3.5 py-1 rounded-lg border bg-gradient-to-r text-[11px] xl:text-xs font-extrabold text-white ${card.btn}`}
+                              >
+                                {card.cta}
+                                <ChevronsRight className="w-3.5 h-3.5" />
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </button>
+                    ))}
+                  </div>
+
+                  {/* RIGHT VERTICAL UPLOAD HUB PANEL */}
+                  <div className="lg:col-span-2 sl-glow-pink">
+                    <div className="sl-chamfer-md h-full p-[2px] bg-gradient-to-b from-[#FF36E8] via-[#C000FF] to-[#00DFFF]">
+                      <div className="sl-chamfer-md h-full sl-panel-glass px-3 py-2.5 lg:py-3 flex flex-row lg:flex-col items-center justify-between gap-2 text-center">
+                        <div className="flex lg:flex-col items-center gap-2.5">
+                          <div className="font-display text-xs font-extrabold text-slate-900 whitespace-nowrap">
+                            আপলোড হাব
+                          </div>
+                          <div className="sl-chamfer-sm w-11 h-11 lg:w-[68px] lg:h-[54px] p-[1px] bg-gradient-to-br from-[#00DFFF] to-[#FF36E8] overflow-hidden shrink-0">
+                            <img
+                              src={UPLOAD_ART}
+                              alt="অ্যাডমিন ফাইল আপলোড ভল্ট"
+                              className="sl-chamfer-sm w-full h-full object-cover"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-sky-700 font-semibold whitespace-nowrap">
+                            <UploadCloud className="w-3 h-3 shrink-0" />
+                            অ্যাডমিন প্যানেল
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleNavigate('admin')}
+                            className="sl-pill-gloss inline-flex items-center gap-0.5 px-3 py-1 rounded-lg bg-gradient-to-r from-[#FF36E8] to-[#8000FF] border border-pink-200 text-[11px] font-extrabold text-white hover:scale-105 transition-transform whitespace-nowrap"
+                          >
+                            আপলোড
+                            <ChevronRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                {/* BOTTOM BAR: LIVE SEARCH BAR + GIANT BROWSE ALL >> CTA */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3">
+                  <form
+                    onSubmit={handleSearchSubmit}
+                    className="flex-1 sm:max-w-[520px] sl-glow-purple"
+                  >
+                    <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#C000FF] via-[#8000FF] to-[#007BFF]">
+                      <div className="sl-chamfer-sm flex items-center gap-2.5 px-3 py-2 bg-white/98 backdrop-blur-md">
+                        <Search className="w-4 h-4 text-[#8000FF] shrink-0" />
+                        <input
+                          ref={searchInputRef}
+                          type="search"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="গেম, APK, সফটওয়্যার বা মড খুঁজুন...  (/)"
+                          aria-label="গেম ও ডিজিটাল ফাইল খুঁজুন"
+                          className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                        />
+                        {searchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setSearchQuery('')}
+                            aria-label="সার্চ মুছুন"
+                            className="text-slate-400 hover:text-slate-700 shrink-0"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          aria-label="ক্যাটালগ খুঁজুন"
+                          className="text-[#007BFF] hover:text-[#8000FF] transition-colors shrink-0"
+                        >
+                          <Send className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+
+                  {/* GIANT BOTTOM-RIGHT BROWSE ALL >> BUTTON */}
+                  <button
+                    type="button"
+                    aria-label="সবগুলো ডাউনলোড দেখুন"
+                    onClick={scrollToCatalog}
+                    className="sl-start-glow self-stretch sm:self-end shrink-0 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
+                  >
+                    <div className="sl-start-btn p-[3px] bg-gradient-to-r from-[#FF36E8] via-white to-[#C000FF]">
+                      <div className="sl-start-btn px-6 sm:px-9 py-2.5 sm:py-3 bg-gradient-to-r from-[#C000FF] via-[#FF36E8] to-[#8000FF] flex items-center justify-center gap-2">
+                        <span className="font-display text-base sm:text-xl xl:text-2xl font-black tracking-tight leading-[1.08] text-white text-center sm:text-left drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+                          সবগুলো
+                          <br className="hidden sm:inline" />{' '}
+                          দেখুন
+                        </span>
+                        <ChevronsRight className="w-6 h-6 sm:w-8 sm:h-8 text-white shrink-0" />
+                      </div>
+                    </div>
+                  </button>
+                </div>
               </div>
-            </div>
-
-            {/* BOTTOM BAR: LIVE SEARCH BAR + GIANT BROWSE ALL >> CTA */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3">
-              <form
-                onSubmit={handleSearchSubmit}
-                className="flex-1 max-w-[520px] sl-glow-purple"
-              >
-                <div className="sl-chamfer-sm p-[1.5px] bg-gradient-to-r from-[#C000FF] via-[#8000FF] to-[#007BFF]">
-                  <div className="sl-chamfer-sm flex items-center gap-2.5 px-3 py-2 bg-white/98 backdrop-blur-md">
-                    <Search className="w-4 h-4 text-[#8000FF] shrink-0" />
-                    <input
-                      ref={searchInputRef}
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="গেম, APK, সফটওয়্যার বা মড খুঁজুন...  (/)"
-                      aria-label="গেম ও ডিজিটাল ফাইল খুঁজুন"
-                      className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchQuery('')}
-                        aria-label="সার্চ মুছুন"
-                        className="text-slate-400 hover:text-slate-700 shrink-0"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                    <button
-                      type="submit"
-                      aria-label="ক্যাটালগ খুঁজুন"
-                      className="text-[#007BFF] hover:text-[#8000FF] transition-colors shrink-0"
-                    >
-                      <Send className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              {/* GIANT BOTTOM-RIGHT BROWSE ALL >> BUTTON */}
-              <button
-                type="button"
-                aria-label="সবগুলো ডাউনলোড দেখুন"
-                onClick={scrollToCatalog}
-                className="sl-start-glow self-end shrink-0 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
-              >
-                <div className="sl-start-btn p-[3px] bg-gradient-to-r from-[#FF36E8] via-white to-[#C000FF]">
-                  <div className="sl-start-btn px-7 sm:px-9 py-2.5 sm:py-3 bg-gradient-to-r from-[#C000FF] via-[#FF36E8] to-[#8000FF] flex items-center gap-2">
-                    <span className="font-display text-lg sm:text-2xl font-black tracking-tight leading-[1.05] text-white text-left drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
-                      সবগুলো
-                      <br />
-                      দেখুন
-                    </span>
-                    <ChevronsRight className="w-8 h-8 text-white shrink-0" />
-                  </div>
-                </div>
-              </button>
             </div>
           </>
         ) : (
@@ -1348,7 +1373,7 @@ export default function App() {
                         {viewTitleMap[activeView].subtitle}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
                         aria-pressed={freeOnly}
@@ -1362,7 +1387,7 @@ export default function App() {
                         <Sparkles className="w-3.5 h-3.5" />
                         ফ্রি অনলি
                       </button>
-                      <div className="relative">
+                      <div className="relative flex-1 sm:flex-none min-w-[160px]">
                         <Search className="w-4 h-4 text-sky-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="search"
@@ -1370,7 +1395,7 @@ export default function App() {
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="রিলিজ ফিল্টার করুন..."
                           aria-label="রিলিজ ফিল্টার করুন"
-                          className="pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007BFF]/40"
+                          className="w-full sm:w-48 pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007BFF]/40"
                         />
                       </div>
                       <select

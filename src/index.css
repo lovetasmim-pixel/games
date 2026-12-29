@@ -191,8 +191,8 @@
 
 @keyframes gv-spotlight-fade {
   from {
-    opacity: 0;
-    transform: translateX(10px);
+    opacity: 0.72;
+    transform: translateX(6px);
   }
   to {
     opacity: 1;
@@ -227,7 +227,7 @@
 }
 
 .gv-spotlight-enter {
-  animation: gv-spotlight-fade 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: gv-spotlight-fade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Custom sleek light scrollbar */

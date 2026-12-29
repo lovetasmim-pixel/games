@@ -15,6 +15,7 @@ import {
   type BdLinkCategory,
   filterBdLinks,
 } from '../data/bdLinks';
+import { BdLinkImage } from './BdLinkImage';
 import { BdUtilityTools } from './BdUtilityTools';
 
 interface BdLinksDirectoryProps {
@@ -78,8 +79,8 @@ export function BdLinksDirectory({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none min-w-0">
             <Search className="w-4 h-4 text-emerald-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
@@ -87,14 +88,14 @@ export function BdLinksDirectory({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="এনআইডি, পাসপোর্ট, রেজাল্ট বা ট্রেন খুঁজুন..."
               aria-label="বাংলাদেশের জরুরি লিংক খুঁজুন"
-              className="pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 w-64"
+              className="pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 w-full sm:w-64"
             />
           </div>
           {compactHome && onViewAll && (
             <button
               type="button"
               onClick={onViewAll}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800 whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800 whitespace-nowrap transition-colors shrink-0"
             >
               সব দেখুন ({BD_ESSENTIAL_LINKS.length})
             </button>
@@ -163,29 +164,33 @@ export function BdLinksDirectory({
           {displayedLinks.map((link) => (
             <article
               key={link.id}
-              className="gv-surface border border-slate-200 hover:border-emerald-400 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all hover:-translate-y-0.5"
+              className="group gv-surface border border-slate-200 hover:border-emerald-400 rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5 shadow-sm hover:shadow-md"
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold tracking-wide shrink-0 ${CATEGORY_BADGE_STYLE[link.category]}`}
-                  >
-                    {BD_CATEGORY_LABELS_BN[link.category]}
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-500 truncate">
-                    {link.badge}
-                  </span>
-                </div>
+              <div>
+                <BdLinkImage link={link} />
 
-                <h3 className="font-display text-sm font-bold text-slate-900 leading-snug">
-                  {link.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                  {link.description}
-                </p>
+                <div className="p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold tracking-wide shrink-0 ${CATEGORY_BADGE_STYLE[link.category]}`}
+                    >
+                      {BD_CATEGORY_LABELS_BN[link.category]}
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-500 truncate">
+                      {link.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-sm font-bold text-slate-900 leading-snug">
+                    {link.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                    {link.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-2 border-t border-slate-100">
                 <a
                   href={link.url}
                   target="_blank"
